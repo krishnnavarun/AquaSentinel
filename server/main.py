@@ -2,7 +2,7 @@ import os
 import math
 import random
 from typing import Dict, List, Optional
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Body
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -565,7 +565,7 @@ class SimulateLeakRequest(BaseModel):
     node_id: Optional[str] = None
 
 @app.post("/simulate-leak")
-def simulate_leak(req: Optional[SimulateLeakRequest] = None):
+def simulate_leak(req: Optional[SimulateLeakRequest] = Body(None)):
     """
     Injects a leak anomaly (flow spike and pressure drop) into a random healthy node
     (or a specific node_id if provided).

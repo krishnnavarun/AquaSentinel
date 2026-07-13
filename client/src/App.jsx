@@ -100,7 +100,8 @@ export default function App() {
     setSimulateSuccess(null);
     fetch(`${API_BASE_URL}/simulate-leak`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
     })
       .then(res => {
         if (!res.ok) throw new Error("Leak injection failed");
