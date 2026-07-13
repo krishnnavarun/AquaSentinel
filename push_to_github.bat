@@ -41,6 +41,8 @@ git branch -M main
 
 :: Add files
 echo [INFO] Staging files...
+:: Clean git cache to apply .gitignore to already tracked files
+git rm -r --cached . >nul 2>nul
 git add .
 if %errorlevel% neq 0 (
     echo [ERROR] Failed to stage files.

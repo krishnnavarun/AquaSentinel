@@ -5,10 +5,10 @@ echo ===================================================
 echo.
 
 echo [INFO] Starting FastAPI Backend (Port 8000)...
-start "AquaSentinel Backend" cmd /c "cd server && pip install -r requirements.txt && uvicorn main:app --reload --port 8000"
+start "AquaSentinel Backend" cmd /k "cd server && pip install -r requirements.txt && uvicorn main:app --reload --port 8000"
 
 echo [INFO] Starting React Client (Port 5173)...
-start "AquaSentinel Client" cmd /c "cd client && npm install && npm run dev"
+start "AquaSentinel Client" cmd /k "cd client && npm install && npm run dev"
 
 echo.
 echo ===================================================

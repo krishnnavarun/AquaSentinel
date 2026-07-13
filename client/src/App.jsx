@@ -25,6 +25,9 @@ import {
 } from 'recharts';
 import API_BASE_URL from './api';
 
+const WATER_COST_PER_LITER = 0.05; // ₹0.05 per Liter (₹50 per 1000L)
+
+
 export default function App() {
   const [network, setNetwork] = useState({ nodes: [], links: [] });
   const [readings, setReadings] = useState(null);
