@@ -97,6 +97,20 @@ PROFILES = {
         "nehru_colony": "K.K. Nagar Residential",
         "shanti_nagar": "Anna Nagar Colony Area",
         "rajendra_nagar": "Palanganatham Junction",
+    },
+    "malayandipattinam": {
+        "reservoir": "M'Pattinam - Main Intake",
+        "zone_1": "Gademedu Road Pipeline",
+        "zone_2": "Kovil Sector Pipeline",
+        "zone_1a": "School Street Pipeline",
+        "zone_1b": "Panchayat Road Pipeline",
+        "zone_2a": "Mariamman Kovil Pipeline",
+        "zone_2b": "South Colony Pipeline",
+        "sundarapuram": "M'Pattinam - School Street",
+        "gandhi_nagar": "M'Pattinam - Kottur Road",
+        "nehru_colony": "M'Pattinam - Panchayat Office",
+        "shanti_nagar": "M'Pattinam - Mariamman Kovil St",
+        "rajendra_nagar": "M'Pattinam - South Colony",
     }
 }
 
@@ -255,20 +269,10 @@ def generate_sensor_readings(minutes: int, inject_anomalies: bool = True) -> Dic
         # Pressure decreases as flow increases
         pressure = base_p - 0.005 * flow + random.gauss(0, 0.05)
         
-        # Inject Permanent/Dynamic anomalies
+        # Inject Dynamic anomalies
         if inject_anomalies:
-            # Node A (Sundarapuram): Permanent leak signature
-            if nid == "sundarapuram":
-                flow += 12.0  # Flow spike
-                pressure -= 1.1  # Pressure drop
-                
-            # Node B (Shanti Nagar): Permanent illegal-usage signature (1am - 4am)
-            elif nid == "shanti_nagar" and (1.0 <= hour <= 4.0):
-                flow += 8.5   # Unexplained steady flow spike
-                pressure -= 0.25 # Minor pressure drop
-                
             # Dynamic simulated leak
-            elif simulated_leaks.get(nid, False):
+            if simulated_leaks.get(nid, False):
                 flow += 15.0  # Simulated leak flow spike
                 pressure -= 1.3  # Simulated leak pressure drop
                 
@@ -297,9 +301,7 @@ def generate_sensor_readings(minutes: int, inject_anomalies: bool = True) -> Dic
         extra_pipe_leak = 0.0
         for cid in children:
             if inject_anomalies:
-                if cid == "sundarapuram":
-                    extra_pipe_leak += 15.0  # 15 L/min leaked in pipe
-                elif simulated_leaks.get(cid, False):
+                if simulated_leaks.get(cid, False):
                     extra_pipe_leak += 18.0  # 18 L/min leaked in pipe
                     
         flows[zone_id] = child_flow_sum + trans_loss + extra_pipe_leak + random.gauss(0, 0.4)
