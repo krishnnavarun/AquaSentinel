@@ -63,7 +63,7 @@ Prerequisites: Python 3.10+ and pip.
    ```
 3. Run the development server with Uvicorn:
    ```bash
-   uvicorn main:app --reload --port 8000
+   python -m uvicorn main:app --reload --port 8000
    ```
 4. Verify the backend is up and running by opening:
    - Health Check: [http://localhost:8000/health](http://localhost:8000/health) (should return `{"status":"ok"}`)

@@ -33,6 +33,7 @@ export default function App() {
   const [readings, setReadings] = useState(null);
   const [selectedNodeId, setSelectedNodeId] = useState('sundarapuram'); // Default to Node A (Leak)
   const [status, setStatus] = useState('connecting'); // 'connecting', 'connected', 'reconnecting'
+  const [currentProfile, setCurrentProfile] = useState('default');
   const [totalWaterLost, setTotalWaterLost] = useState(0);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulateSuccess, setSimulateSuccess] = useState(null);
@@ -88,6 +89,28 @@ export default function App() {
       });
   };
 
+  const handleProfileChange = (newProfile) => {
+    setCurrentProfile(newProfile);
+    fetch(`${API_BASE_URL}/set-profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: newProfile })
+    })
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to change profile");
+        return res.json();
+      })
+      .then(() => {
+        fetch(`${API_BASE_URL}/network`)
+          .then(res => res.json())
+          .then(data => setNetwork(data));
+        fetchReadings();
+      })
+      .catch(err => {
+        console.error("Profile change error:", err);
+      });
+  };
+
   useEffect(() => {
     // Initial fetch
     fetchReadings();
@@ -131,6 +154,12 @@ export default function App() {
         fetchReadings();
       });
   };
+
+  // Create a helper map for quick node lookups by ID
+  const nodesMap = {};
+  network.nodes.forEach(node => {
+    nodesMap[node.id] = node;
+  });
 
   // Helper to extract active alerts
   const activeAlerts = [];
@@ -195,6 +224,20 @@ export default function App() {
 
         {/* Status Indicators & Reset Control */}
         <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-1.5 text-xs text-slate-400 bg-slate-800/50 border border-slate-700/50 px-2.5 py-1.5 rounded transition font-mono">
+            <span className="text-slate-500">DISTRICT:</span>
+            <select
+              value={currentProfile}
+              onChange={(e) => handleProfileChange(e.target.value)}
+              className="bg-transparent border-none text-slate-200 outline-none cursor-pointer focus:ring-0 font-sans font-semibold text-xs"
+            >
+              <option value="default" className="bg-slate-900 text-slate-100">Coimbatore (R)</option>
+              <option value="chennai" className="bg-slate-900 text-slate-100">Chennai Metro</option>
+              <option value="coimbatore" className="bg-slate-900 text-slate-100">Coimbatore Corp</option>
+              <option value="madurai" className="bg-slate-900 text-slate-100">Madurai Corp</option>
+            </select>
+          </div>
+
           <button 
             onClick={handleResetSimulation}
             className="flex items-center space-x-1.5 text-xs text-slate-400 hover:text-white bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 px-2.5 py-1.5 rounded transition font-mono"
@@ -575,7 +618,7 @@ export default function App() {
               <div className="flex items-center space-x-3">
                 {simulateSuccess && (
                   <span className="text-xs font-mono text-teal-400 bg-teal-950 border border-teal-900/60 px-3 py-1.5 rounded-lg animate-fade-in">
-                    Leak Injected: {NODES[simulateSuccess]?.name.split(' - ')[1] || simulateSuccess}
+                    Leak Injected: {nodesMap[simulateSuccess]?.name.split(' - ')[1] || simulateSuccess}
                   </span>
                 )}
                 <button
@@ -605,7 +648,7 @@ export default function App() {
                     <div>
                       <h3 className="text-sm font-bold text-slate-200">{activeNodeData.name}</h3>
                       <p className="text-xs text-slate-500 font-mono">
-                        Node ID: {activeNodeData.id} • Type: {NODES[activeNodeData.id]?.type.toUpperCase()}
+                        Node ID: {activeNodeData.id} • Type: {nodesMap[activeNodeData.id]?.type.toUpperCase()}
                       </p>
                     </div>
                   </div>

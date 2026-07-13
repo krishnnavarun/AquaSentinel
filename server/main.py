@@ -39,6 +39,67 @@ app.add_middleware(
 # Zone 2B -> Rajendra Nagar
 # Total = 12 nodes
 
+active_profile = "default"
+
+PROFILES = {
+    "default": {
+        "reservoir": "Reservoir (Treatment Plant)",
+        "zone_1": "Zone 1 - North/East Main Feed",
+        "zone_2": "Zone 2 - South/West Main Feed",
+        "zone_1a": "Zone 1A - North Sector Feed",
+        "zone_1b": "Zone 1B - East Sector Feed",
+        "zone_2a": "Zone 2A - West Sector Feed",
+        "zone_2b": "Zone 2B - South Sector Feed",
+        "sundarapuram": "Zone 1A1 - Sundarapuram",
+        "gandhi_nagar": "Zone 1A2 - Gandhi Nagar",
+        "nehru_colony": "Zone 1B1 - Nehru Colony",
+        "shanti_nagar": "Zone 2A1 - Shanti Nagar",
+        "rajendra_nagar": "Zone 2B1 - Rajendra Nagar",
+    },
+    "chennai": {
+        "reservoir": "Kilpauk Water Works",
+        "zone_1": "Chennai North Feed Line",
+        "zone_2": "Chennai South Feed Line",
+        "zone_1a": "Anna Nagar Sector Main",
+        "zone_1b": "Royapuram Sector Main",
+        "zone_2a": "Adyar Sector Main",
+        "zone_2b": "Mylapore Sector Main",
+        "sundarapuram": "Anna Nagar - West Block",
+        "gandhi_nagar": "Thirumangalam Colony",
+        "nehru_colony": "Kasimedu Fishing Harbor",
+        "shanti_nagar": "Besant Nagar - Beach Rd",
+        "rajendra_nagar": "Mandaveli Flat Main",
+    },
+    "coimbatore": {
+        "reservoir": "Siruvani Reservoir Intake",
+        "zone_1": "Kovai North Feed Line",
+        "zone_2": "Kovai South Feed Line",
+        "zone_1a": "RS Puram Sector Main",
+        "zone_1b": "Gandhipuram Sector Main",
+        "zone_2a": "Ramanathapuram Sector Main",
+        "zone_2b": "Singanallur Sector Main",
+        "sundarapuram": "RS Puram - West Block",
+        "gandhi_nagar": "Saibaba Colony Layout",
+        "nehru_colony": "Peelamedu Tech Park",
+        "shanti_nagar": "Kovaipudur Colony Area",
+        "rajendra_nagar": "Ondipudur Residential",
+    },
+    "madurai": {
+        "reservoir": "Vaigai Dam Treatment Plant",
+        "zone_1": "Madurai North Feed Line",
+        "zone_2": "Madurai South Feed Line",
+        "zone_1a": "Sellur Sector Main",
+        "zone_1b": "Mattuthavani Sector Main",
+        "zone_2a": "Goripalayam Sector Main",
+        "zone_2b": "Tirunagar Sector Main",
+        "sundarapuram": "Sellur - West Block",
+        "gandhi_nagar": "Narimedu Layout Area",
+        "nehru_colony": "K.K. Nagar Residential",
+        "shanti_nagar": "Anna Nagar Colony Area",
+        "rajendra_nagar": "Palanganatham Junction",
+    }
+}
+
 NODES = {
     "reservoir": {
         "id": "reservoir",
@@ -355,7 +416,11 @@ def health_check():
 def get_network_topology():
     """Returns the nodes and links in the network for schematic visualization."""
     links = []
+    mapped_nodes = []
     for nid, node in NODES.items():
+        node_copy = node.copy()
+        node_copy["name"] = PROFILES[active_profile].get(nid, node["name"])
+        mapped_nodes.append(node_copy)
         if node["parent"]:
             links.append({
                 "source": node["parent"],
@@ -363,7 +428,7 @@ def get_network_topology():
                 "id": f"{node['parent']}-{nid}"
             })
     return {
-        "nodes": list(NODES.values()),
+        "nodes": mapped_nodes,
         "links": links
     }
 
@@ -484,7 +549,7 @@ def get_readings():
             
         response_data[nid] = {
             "id": nid,
-            "name": NODES[nid]["name"],
+            "name": PROFILES[active_profile].get(nid, NODES[nid]["name"]),
             "flow": flow,
             "pressure": pressure,
             "flow_z": round(z_flow, 2),
@@ -601,3 +666,15 @@ def reset_simulation():
     simulated_leaks.clear()
     sim_time = 0
     return {"status": "success", "message": "Simulation reset successfully."}
+
+class ProfileRequest(BaseModel):
+    profile: str
+
+@app.post("/set-profile")
+def set_profile(req: ProfileRequest):
+    """Sets the active network name profile (default, chennai, coimbatore, madurai)."""
+    global active_profile
+    if req.profile not in PROFILES:
+        raise HTTPException(status_code=400, detail="Invalid profile name.")
+    active_profile = req.profile
+    return {"status": "success", "profile": active_profile}
