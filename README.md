@@ -38,6 +38,18 @@ git push -u origin main
 
 ## Local Development Setup
 
+### ⚡ Easy Start (Recommended)
+You can launch both the backend server and frontend client simultaneously with a single command:
+1. Double-click the `start_locally.bat` script in the root directory, or run it in your terminal:
+   ```cmd
+   start_locally.bat
+   ```
+*This script will launch two separate terminal windows: one installing backend requirements and running Uvicorn on port 8000, and another installing frontend node modules and launching Vite on port 5173.*
+
+---
+
+### 🛠️ Manual Step-by-Step Start
+
 ### 1. Starting the Backend Server
 Prerequisites: Python 3.10+ and pip.
 

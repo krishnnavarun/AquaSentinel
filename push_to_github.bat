@@ -49,8 +49,13 @@ if %errorlevel% neq 0 (
 )
 
 :: Create Commit
+echo.
+set "commit_msg=Update: AquaSentinel water network AI SCADA dashboard"
+set /p "user_msg=Enter commit message (or press ENTER for default): "
+if not "%user_msg%"=="" set "commit_msg=%user_msg%"
+
 echo [INFO] Committing changes...
-git commit -m "Initial commit: AquaSentinel water network AI SCADA dashboard"
+git commit -m "%commit_msg%"
 if %errorlevel% neq 0 (
     echo [WARNING] Commit failed. This might happen if there are no new changes to commit.
 )
